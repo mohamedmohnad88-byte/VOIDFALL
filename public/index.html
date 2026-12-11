@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>VOIDFALL - Tactical Multiplayer FPS</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Socket.io -->
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <div id="game-container">
+        <!-- HUD -->
+        <div id="crosshair"></div>
+        <div id="hud" style="display: none;">
+            <div id="top-hud">
+                <div id="match-info">
+                    <div id="timer">02:00</div>
+                    <div id="team-scores">
+                        <span id="blue-score" class="score-blue">0</span>
+                        <span class="score-divider">VS</span>
+                        <span id="red-score" class="score-red">0</span>
+                    </div>
+                </div>
+                <div id="kill-feed"></div>
+            </div>
+            
+            <div id="bottom-hud">
+                <div id="player-stats">
+                    <div class="stat-group">
+                        <div class="stat-label">HEALTH</div>
+                        <div class="stat-bar-bg"><div id="health-bar" class="stat-bar-fill health"></div></div>
+                        <div id="health-val" class="stat-value">100</div>
+                    </div>
+                    <div class="stat-group">
+                        <div class="stat-label">ARMOR</div>
+                        <div class="stat-bar-bg"><div id="armor-bar" class="stat-bar-fill armor"></div></div>
+                        <div id="armor-val" class="stat-value">100</div>
+                    </div>
+                </div>
+
+                <div id="minimap-container">
+                    <canvas id="minimap"></canvas>
+                </div>
+
+                <div id="weapon-hud">
+                    <div id="weapon-name">TITAN CARBINE</div>
+                    <div id="ammo-display">
+                        <span id="ammo-val">30</span><span class="ammo-sep">/</span><span id="reserve-val">90</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bomb Status -->
+            <div id="bomb-status" style="display: none;">
+                <div id="bomb-icon">⚠️</div>
+                <div id="bomb-timer">45</div>
+            </div>
+        </div>
+
+        <!-- Touch Controls -->
+        <div id="touch-controls">
+            <div id="joystick-zone"></div>
+            <div id="touch-buttons">
+                <div class="touch-row">
+                    <button id="btn-reload" class="touch-btn small">R</button>
+                    <button id="btn-switch" class="touch-btn small">W</button>
+                </div>
+                <div class="touch-row">
+                    <button id="btn-jump" class="touch-btn">JUMP</button>
+                    <button id="btn-fire" class="touch-btn large">FIRE</button>
+                </div>
+                <button id="btn-crouch" class="touch-btn small">C</button>
+            </div>
+        </div>
+
+        <!-- Main Menu -->
+        <div id="menu-overlay">
+            <div id="main-menu">
+                <div id="menu-header">
+                    <div id="logo">VOIDFALL</div>
+                    <div id="player-profile-summary">
+                        <span id="display-name">Operator</span>
+                        <span id="display-level">LVL 1</span>
+                    </div>
+                </div>
+
+                <div id="menu-content">
+                    <div id="sidebar">
+                        <button class="nav-btn active" data-tab="play">PLAY</button>
+                        <button class="nav-btn" data-tab="loadout">LOADOUT</button>
+                        <button class="nav-btn" data-tab="character">CHARACTERS</button>
+                        <button class="nav-btn" data-tab="settings">SETTINGS</button>
+                    </div>
+
+                    <div id="tab-container">
+                        <!-- PLAY TAB -->
+                        <div id="tab-play" class="menu-tab active">
+                            <div class="play-options">
+                                <div class="server-config">
+                                    <h3>LAN MATCH</h3>
+                                    <div class="input-group">
+                                        <label>Match Name</label>
+                                        <input type="text" id="match-name" value="SQUAD_ALPHA">
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Game Mode</label>
+                                        <select id="game-mode">
+                                            <option value="TDM">Team Deathmatch</option>
+                                            <option value="CLASSIC">Classic Strike</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Map</label>
+                                        <select id="map-select">
+                                            <option value="industrial">Industrial Strike</option>
+                                            <option value="desert">Desert Outpost</option>
+                                        </select>
+                                    </div>
+                                    <button id="btn-join" class="primary-btn">INITIALIZE CONNECTION</button>
+                                </div>
+                                <div class="server-status">
+                                    <h3>STATUS</h3>
+                                    <div id="connection-state">Offline</div>
+                                    <div id="player-count-lobby">Players: 0/10</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- LOADOUT TAB -->
+                        <div id="tab-loadout" class="menu-tab">
+                            <div class="loadout-grid">
+                                <div class="weapon-card active">
+                                    <div class="weapon-type">PRIMARY</div>
+                                    <div class="weapon-title">TITAN CARBINE</div>
+                                    <div class="weapon-stats">DMG: 25 | ROF: 600</div>
+                                </div>
+                                <div class="weapon-card">
+                                    <div class="weapon-type">SECONDARY</div>
+                                    <div class="weapon-title">APEX PISTOL</div>
+                                    <div class="weapon-stats">DMG: 18 | ROF: 400</div>
+                                </div>
+                                <div class="weapon-card">
+                                    <div class="weapon-type">MELEE</div>
+                                    <div class="weapon-title">VOID EDGE</div>
+                                    <div class="weapon-stats">DMG: 80 | RANGE: 2m</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- CHARACTER TAB -->
+                        <div id="tab-character" class="menu-tab">
+                            <div class="character-selection">
+                                <div class="character-preview-container">
+                                    <canvas id="character-preview-canvas"></canvas>
+                                </div>
+                                <div class="character-list">
+                                    <div class="char-item active" data-char="mercenary">TACTICAL MERCENARY</div>
+                                    <div class="char-item" data-char="clown">THE CLOWN</div>
+                                    <div class="char-item" data-char="hero">HOMELANDER</div>
+                                    <div class="char-item" data-char="joker">JESTERS</div>
+                                    <div class="char-item" data-char="knight">VOID KNIGHT</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SETTINGS TAB -->
+                        <div id="tab-settings" class="menu-tab">
+                            <div class="settings-grid">
+                                <div class="setting-item">
+                                    <label>Graphics Quality</label>
+                                    <select id="setting-graphics">
+                                        <option value="low">Performance</option>
+                                        <option value="med">Balanced</option>
+                                        <option value="high" selected>Ultra HDR</option>
+                                    </select>
+                                </div>
+                                <div class="setting-item">
+                                    <label>Mouse Sensitivity</label>
+                                    <input type="range" id="setting-sens" min="1" max="100" value="50">
+                                </div>
+                                <div class="setting-item">
+                                    <label>Master Volume</label>
+                                    <input type="range" id="setting-vol" min="0" max="100" value="80">
+                                </div>
+                                <div class="setting-item">
+                                    <label>Resolution Scaling</label>
+                                    <select id="setting-res">
+                                        <option value="1.0">100% Native</option>
+                                        <option value="0.75">75% Balanced</option>
+                                        <option value="0.5">50% Performance</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification -->
+        <div id="notif"></div>
+    </div>
+
+    <!-- Client Scripts -->
+    <script src="arena.js"></script>
+    <script src="weapons.js"></script>
+    <script src="player.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
